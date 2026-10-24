@@ -60,6 +60,6 @@ Framet: `0B 00 00 00 6A ...payload...` (length=11, type=106=0x6A)
 | 0 | Ak47Weapon |
 | 1 | RocketLauncherWeapon |
 | 2 | GlockAmmo (+12 Glock-skud) |
-| 3 | Ak47Ammo *(reserveret)* |
-| 4 | RocketAmmo *(reserveret)* |
+| 3 | Ak47Ammo (+30 AK47-skud – ikke på kursets bane) |
+| 4 | RocketAmmo (+2 raketter – ikke på kursets bane) |
 | 5 | Health |

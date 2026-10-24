@@ -1,6 +1,9 @@
-# KnockKnock Arena – Serverdokumentation
+# KnockKnock Arena – dokumentation
 
-Velkommen til protokoldokumentationen for KnockKnock Arena-serveren. Det er denne wiki, I implementerer jeres Unity-klient op imod – præcis som man arbejder mod en tredjeparts API i industrien.
+Wikien har to dele:
+
+- **Netværk og protokol** – det, serveren sender og forventer, byte for byte. Det er den del, I implementerer jeres Unity-klient op imod – præcis som man arbejder mod en tredjeparts API i industrien.
+- **Gameplay og klient** – hvordan den komplette klient er bygget op: figurer, våben, pickups, effekter, lyd, UI og banen. Den del bruger I, når I i projektperioden laver jeres egne udvidelser.
 
 ## Status
 
@@ -16,7 +19,7 @@ Velkommen til protokoldokumentationen for KnockKnock Arena-serveren. Det er denn
 
 **Protokolversion: 6 (frosset til kurset – ændringer sker kun ved at bumpe versionen og tilføje nye pakketyper)**
 
-## Sider
+## Netværk og protokol
 
 - [Getting Started](Getting-Started) – kør serveren, forbindelses-flowet, testbrugere. **Start her.**
 - [REST API](REST-API) – kontooprettelse, leaderboard, status, config (bane og våbentabel)
@@ -30,7 +33,21 @@ Velkommen til protokoldokumentationen for KnockKnock Arena-serveren. Det er denn
 - [Protocol: Map & Collision](Map-and-Collision) – banegeometrien og collision-reglen (kritisk for prediction!)
 - [Protocol: Combat & Weapons](Protocol-Combat) – våbentabellen, spread, lag compensation, raketten, død/respawn, kill feed
 - [Protocol: Pickups](Protocol-Pickups) – placeringer, respawn-timere, PickupTaken-eventen
-- [Extending the server](Extending-the-Server) – projektperioden: data- og kodeudvidelser, versionsreglen og tjeklisten
+
+## Gameplay og klient
+
+- [Gameplay: Overview](Gameplay-Overview) – klientens opbygning: scenen, basisprojektet og netværkskoden, og hvad der sker hver frame. **Start her.**
+- [Gameplay: Characters](Gameplay-Characters) – figurerne, bevægelsen på skærmen, kameraet
+- [Gameplay: Weapons & Shots](Gameplay-Weapons-and-Shots) – våbenmodeller, skud, kugler, slag og raketten, og hvordan I laver et nyt våben
+- [Gameplay: Pickups](Gameplay-Pickups) – pickups på banen og på skærmen
+- [Gameplay: Effects](Gameplay-Effects) – blod, død, eksplosioner og de andre effekter
+- [Gameplay: Sound & Settings](Gameplay-Sound-and-Settings) – lyden og indstillingsmenuen (F1)
+- [Gameplay: UI](Gameplay-UI) – HUD, action bar, sigtekors, health og ammo
+- [Gameplay: Your own map](Gameplay-Your-Own-Map) – jeres egen bane med World Painter
+
+## Projektperioden
+
+- [Extending the server](Extending-the-Server) – de tre lag (klient, data, kode), versionsreglen og tjeklisten. Opskrifterne linker til begge dele af wikien
 
 ## Brugere
 

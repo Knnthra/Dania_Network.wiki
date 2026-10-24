@@ -59,10 +59,11 @@ docker run -d --name vores-arena -e KKARENA_NAME="Hold 7" \
 ### En ny pickup-type (fx fart)
 
 1. `PickupType.cs` (Shared): en ny værdi efter `Health = 5`, fx `SpeedBoost = 6`
-2. `data/pickups.json`: en post for den nye type; `arena.json`: pickups af typen (World Painter-markøren)
-3. Serveren: effekten i `GameWorld.ApplyPickup` (og en timer på `PlayerState`, hvis effekten skal slutte igen)
-4. Klienten: udseendet for den nye type, der hvor pickups tegnes (`CreatePickupViews`/`PickupMarker`)
-5. Protokollen: pickup-entitetens `Type`-byte i snapshottet har nu en værdi, en v6-klient ikke kender → **bump versionen**
+2. `ArenaMapData.cs` (Shared): den nye type i listen `PickupTypes` – ellers afviser både server og klient banefilen med `pickup N has unknown type`
+3. `data/pickups.json`: en post for den nye type; `arena.json`: pickups af typen (World Painter-markøren)
+4. Serveren: effekten i `GameWorld.ApplyPickup` (og en timer på `PlayerState`, hvis effekten skal slutte igen)
+5. Klienten: udseendet for den nye type, der hvor pickups tegnes (`CreatePickupViews`/`PickupMarker`) – se [Gameplay: Pickups](Gameplay-Pickups)
+6. Protokollen: pickup-entitetens `Type`-byte i snapshottet har nu en værdi, en v6-klient ikke kender → **bump versionen**
 
 Er effekten noget, prediction skal kende (fart!), rører den også `MovementSimulation` – se "Input og prediction" herunder.
 
@@ -71,8 +72,9 @@ Er effekten noget, prediction skal kende (fart!), rører den også `MovementSimu
 1. `WeaponId.cs` (Shared): en ny værdi efter `RocketLauncher = 3`. `OwnedWeapons` er én byte, så der er plads til 8 våben (Modul 1)
 2. `data/weapons.json`: en ny post sidst – tabellen skal stadig have præcis én post pr. `WeaponId`
 3. Serveren: skudlogikken i `GameWorld.TryFire` (flere stråler med hver sin spread for en shotgun), og hvordan våbnet fås (en pickup-type, se ovenfor)
-4. Klienten: kosmetik i `TickShotCosmetics`, en plads i action-baren, våbenskift til den nye tast
-5. Protokollen: `WeaponId` i input, snapshot, `ShotsFired` og kill feed har en ny værdi → **bump versionen**
+4. `ShotsFiredPacket.cs` (Shared): `FromDatagram` afviser et våben-id over `RocketLauncher` – flyt grænsen til det nye våben
+5. Klienten: model, skud, lyd og action bar – hele vejen står i [Gameplay: Weapons & Shots](Gameplay-Weapons-and-Shots)
+6. Protokollen: `WeaponId` i input, snapshot, `ShotsFired` og kill feed har en ny værdi → **bump versionen**
 
 ### Input og prediction (fx hop)
 
