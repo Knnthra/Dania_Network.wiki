@@ -114,12 +114,15 @@ Kameraet kender heller ikke netværket. `NetworkBootstrap` har UnityEvent'en `Lo
 
 | | `FixedFollowCamera` (brugt i scenen) | `CameraFollow` (alternativ) |
 |---|---|---|
-| Position | `distance` og `height` ved vinklen `angle`, syd for målet | Målet + `_offset` (0, 16, −9) |
+| Position | `distance` og `height` ved vinklen `angle`, bag målet (fra start syd for det) | Målet + `_offset` (0, 16, −9) |
 | Følger | Glidende med `SmoothDamp` (`followSmoothTime` = 0,1 s) | Låst, uden udglatning |
 | Kigger | Mod et punkt 1 m over målet | Fast retning, sat i `Start` |
+| Drejer | Når højre musetast holdes nede (`rightMouseRotate`, `rotateSensitivity` 0,2) | Aldrig |
 | I `Main.unity` | `distance` 25, `height` 10, `angle` 25 | Ikke i scenen |
 
-Begge har `SetTarget(Transform)` og drejer aldrig: nord (+Z) er altid op på skærmen. `FixedFollowCamera` holder sig til målets højde fra det øjeblik, målet blev sat, og hopper altså ikke med figuren.
+Begge har `SetTarget(Transform)`. `CameraFollow` drejer aldrig: nord (+Z) er altid op på skærmen. `FixedFollowCamera` starter med nord opad, men kan drejes rundt om figuren: hold **højre musetast** nede, og bevæg musen til siden. Imens låses musen, og `CursorAim` sættes på pause, så `AimPoint` bliver på det sted, I sigtede på. Figuren bliver ved med at kigge derhen, og sigtekorset følger stedet. Når I slipper, sættes musemarkøren på stedet, så sigtet ikke hopper, og kameraet bliver i den nye retning. Mens F1-menuen er åben, drejer kameraet ikke.
+
+`FixedFollowCamera` holder sig til målets højde fra det øjeblik, målet blev sat, og hopper altså ikke med figuren.
 
 ## Sådan tilføjer I en ny figur-animation
 
