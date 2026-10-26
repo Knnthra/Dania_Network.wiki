@@ -42,7 +42,7 @@ Wikien har to dele:
 - [Gameplay: Pickups](Gameplay-Pickups) – pickups på banen og på skærmen
 - [Gameplay: Effects](Gameplay-Effects) – blod, død, eksplosioner og de andre effekter
 - [Gameplay: Sound & Settings](Gameplay-Sound-and-Settings) – lyden og indstillingsmenuen (F1)
-- [Gameplay: UI](Gameplay-UI) – HUD, action bar, sigtekors, health og ammo
+- [Gameplay: UI](Gameplay-UI) – HUD, action bar, crosshair, health og ammo
 - [Gameplay: Your own map](Gameplay-Your-Own-Map) – jeres egen bane med World Painter
 
 ## Projektperioden

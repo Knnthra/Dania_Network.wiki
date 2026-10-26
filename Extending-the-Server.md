@@ -50,7 +50,7 @@ docker run -d --name vores-arena -e KKARENA_NAME="Hold 7" \
 
 (eller byg et image med filerne i `/app/content`, som i `Dockerfile`).
 
-**Tjek:** klienten henter jeres filer med config-opslaget (`/api/config`), sigtekorset følger jeres våbentabel, og banens hash passer (ingen `Server config rejected`).
+**Tjek:** klienten henter jeres filer med config-opslaget (`/api/config`), crosshair'et følger jeres våbentabel, og banens hash passer (ingen `Server config rejected`).
 
 ---
 

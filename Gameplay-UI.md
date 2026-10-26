@@ -7,7 +7,7 @@ Klienten har to slags UI, og de bor to forskellige steder:
 | Slags | Hvor | Hvad |
 |---|---|---|
 | **IMGUI** (`OnGUI`) | `NetworkBootstrap` (netværkskode) | Connect-panelet, stats-HUD'en, chat, kill feed, death overlay, scoreboard, leaderboard |
-| **Canvas** (uGUI + TextMeshPro) | `Assets/Scripts/Gameplay/UI` (basisprojektet) | `StatusHud`, `ActionBar`/`ActionButton`, sigtekorset, `DashCooldownIcon` |
+| **Canvas** (uGUI + TextMeshPro) | `Assets/Scripts/Gameplay/UI` (basisprojektet) | `StatusHud`, `ActionBar`/`ActionButton`, crosshair'et, `DashCooldownIcon` |
 
 IMGUI-panelerne er udviklerværktøjer, der læser direkte i `NetworkBootstrap`'s egne felter. Canvas-komponenterne er "billeder af tilstand": de har en offentlig metode, som `NetworkBootstrap` kalder hver frame, og de ved ikke, hvor tallene kommer fra. Indstillingsmenuen (F1) er også IMGUI, men ligger i basisprojektet; se [Gameplay: Sound & Settings](Gameplay-Sound-and-Settings).
 
@@ -22,7 +22,7 @@ Alle canvas-komponenter står i scenen `Main`: `Action Bar`, `Status Hud` og `Da
 | `DynamicCrosshair` | `SetSpread(float)`, `SetVisible(bool)` | `UpdateCrosshair` | `_cosmeticBloom`, klientens spejling af serverens spread |
 | `DashCooldownIcon` | `Set(int ticksLeft, int totalTicks, float tickRate)` | `UpdateDashIcon` | `_predictedDash.CooldownTicks`, `GameConstants.DashCooldownTicks` (150), `GameConstants.TickRate` (30) |
 
-`ActionBar` og `DashCooldownIcon` slås fra med `SetActive(false)`, når I ikke er i spillet, og sigtekorset skjules med `SetVisible(false)`.
+`ActionBar` og `DashCooldownIcon` slås fra med `SetActive(false)`, når I ikke er i spillet, og crosshair'et skjules med `SetVisible(false)`.
 
 ### StatusHud
 
@@ -36,13 +36,13 @@ Health nederst til venstre og ammo nederst til højre, som i Counter-Strike. Fel
 
 Fordi `activeWeapon` er det **forudsagte** våben, lyser den nye slot med det samme, I trykker, i stedet for en round trip senere.
 
-### Sigtekorset
+### Crosshair'et
 
 Tre komponenter på objektet `Crosshair`:
 
-- **`ProceduralCrosshair`** er en `Graphic`, der tegner sigtekorset som mesh. Stilarter: `Cross`, `Circle`, `Dot`, `CrossAndCircle` (standard), `None`. Egenskaben `Spread` skubber armene og ringen udad.
-- **`DynamicCrosshair`** omsætter spread i grader til pixels (`_spreadMultiplier`, 6 i koden, 3 i scenen). Når spread vokser, springer sigtekorset op med det samme; når det falder, glider det tilbage med `_contractSpeed`.
-- **`CrosshairFollowMouse`** flytter sigtekorset hen til musen (Input System). Når sigtekorset er skjult, når menuen (`GameMenu.Open`) er åben, eller når musen er over et UI-element, skjuler den sigtekorset og viser den almindelige musemarkør.
+- **`ProceduralCrosshair`** er en `Graphic`, der tegner crosshair'et som mesh. Stilarter: `Cross`, `Circle`, `Dot`, `CrossAndCircle` (standard), `None`. Egenskaben `Spread` skubber armene og ringen udad.
+- **`DynamicCrosshair`** omsætter spread i grader til pixels (`_spreadMultiplier`, 6 i koden, 3 i scenen). Når spread vokser, springer crosshair'et op med det samme; når det falder, glider det tilbage med `_contractSpeed`.
+- **`CrosshairFollowMouse`** flytter crosshair'et hen til musen (Input System). Når crosshair'et er skjult, når menuen (`GameMenu.Open`) er åben, eller når musen er over et UI-element, skjuler den crosshair'et og viser den almindelige musemarkør.
 
 `ProceduralCrosshair` og `CrosshairFollowMouse` ligger i Gameplay-mappen, men uden namespace.
 

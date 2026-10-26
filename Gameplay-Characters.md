@@ -120,7 +120,7 @@ Kameraet kender heller ikke netværket. `NetworkBootstrap` har UnityEvent'en `Lo
 | Drejer | Når højre musetast holdes nede (`rightMouseRotate`, `rotateSensitivity` 0,2) | Aldrig |
 | I `Main.unity` | `distance` 25, `height` 10, `angle` 25 | Ikke i scenen |
 
-Begge har `SetTarget(Transform)`. `CameraFollow` drejer aldrig: nord (+Z) er altid op på skærmen. `FixedFollowCamera` starter med nord opad, men kan drejes rundt om figuren: hold **højre musetast** nede, og bevæg musen til siden. Imens låses musen, og `CursorAim` sættes på pause, så `AimPoint` bliver på det sted, I sigtede på. Figuren bliver ved med at kigge derhen, og sigtekorset følger stedet. Når I slipper, sættes musemarkøren på stedet, så sigtet ikke hopper, og kameraet bliver i den nye retning. Mens F1-menuen er åben, drejer kameraet ikke.
+Begge har `SetTarget(Transform)`. `CameraFollow` drejer aldrig: nord (+Z) er altid op på skærmen. `FixedFollowCamera` starter med nord opad, men kan drejes rundt om figuren: hold **højre musetast** nede, og bevæg musen til siden. Imens låses musen, og `CursorAim` sættes på pause, så `AimPoint` bliver på det sted, I sigtede på. Figuren bliver ved med at kigge derhen, og crosshair'et følger stedet. Når I slipper, sættes musemarkøren på stedet, så sigtet ikke hopper, og kameraet bliver i den nye retning. Mens F1-menuen er åben, drejer kameraet ikke.
 
 `FixedFollowCamera` holder sig til målets højde fra det øjeblik, målet blev sat, og hopper altså ikke med figuren.
 

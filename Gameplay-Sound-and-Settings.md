@@ -63,7 +63,7 @@ Lyden følger med modellen: skud og eksplosion hører til våbnets prefab (`Weap
 
 Menuen er et 480 × 420 px sort vindue midt på skærmen, tegnet over alle andre paneler (`GUI.depth = -100`). Rækkefølgen er: overskrift, `Sections`, lydsektionen, Close. Vinduet har fast størrelse og ingen scroll.
 
-Mens menuen er åben, viser `CrosshairFollowMouse` musemarkøren i stedet for sigtekorset. I den komplette klient gør `GameMenu.Open` også `NetworkBootstrap.IsTyping` sand, så et klik på en slider ikke bliver et skud. `Disconnect` lukker menuen.
+Mens menuen er åben, viser `CrosshairFollowMouse` musemarkøren i stedet for crosshair'et. I den komplette klient gør `GameMenu.Open` også `NetworkBootstrap.IsTyping` sand, så et klik på en slider ikke bliver et skud. `Disconnect` lukker menuen.
 
 `NetworkBootstrap` tilføjer sine egne sektioner i `Start` (`GameMenu.Sections += DrawSettingsSections`) og fjerner dem i `OnDestroy`:
 

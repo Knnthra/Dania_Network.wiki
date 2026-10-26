@@ -14,7 +14,7 @@ Serveren afgør alt, der betyder noget: om et skud blev affyret, hvem det ramte,
 | `PickupMarker.HeldPrefabFor` | Basisprojektet (Gameplay) | Slår modellen op for et `WeaponId` |
 | `CharacterVisual` | Basisprojektet (Gameplay) | `SetWeapon`, `ApplyRecoil`, `Punch`, `TryGetMuzzle`, `HeldWeaponGrip` |
 | `BulletVisual`, `SplatterEffect`, `ExplosionEffect` | Basisprojektet (Gameplay) | Kuglen, blodet, rakettens eksplosion |
-| `ActionBar`, `StatusHud`, `DynamicCrosshair` | Basisprojektet (Gameplay/UI) | Våbenbaren, liv/ammo i hjørnerne, sigtekorset |
+| `ActionBar`, `StatusHud`, `DynamicCrosshair` | Basisprojektet (Gameplay/UI) | Våbenbaren, liv/ammo i hjørnerne, crosshair'et |
 | `TickShotCosmetics`, `UpdateRemoteShots`, `SpawnBlood`, `SpawnPredictedRocket`, `RequestWeapon` | Netværkskoden (`NetworkBootstrap`) | Bestemmer *hvornår* der tegnes, ud fra input, snapshots og events |
 | `TracerEffect`, `MeleeSwingEffect`, `Networking.ExplosionEffect` | Netværkskoden (`Assets/Scripts/Networking`) | Pladsholdere: streg, slag-bue, orange kugle |
 
@@ -60,9 +60,9 @@ Klienten læser tabellen til:
 - `CooldownSeconds`: spejling af serverens cooldown, og hvor længe rekylen varer
 - `MeleeRangeMeters`, `MeleeArcDeg`: størrelsen på slag-buen
 - `projectileSpeed` for `RocketLauncher`: rakettens fart (`GameConstants.ResolveRocketSpeed`, 18 m/s hvis feltet mangler)
-- spread-felterne: sigtekorset
+- spread-felterne: crosshair'et
 
-**Sigtekorset.** `TickShotCosmetics` holder en kosmetisk bloom-værdi: `SpreadModel.Decay` hvert tick, `SpreadModel.OnShot` for hvert skud, og nulstilling ved våbenskift (samme regel som serveren). `UpdateCrosshair` giver den til `DynamicCrosshair.SetSpread`. Det er kun bloom-delen, ikke `baseSpreadDeg`. Klienten slår aldrig selv spread-terningen. Serveren gør det, og den kosmetiske kugle flyver lige mod markøren.
+**Crosshair'et.** `TickShotCosmetics` holder en kosmetisk bloom-værdi: `SpreadModel.Decay` hvert tick, `SpreadModel.OnShot` for hvert skud, og nulstilling ved våbenskift (samme regel som serveren). `UpdateCrosshair` giver den til `DynamicCrosshair.SetSpread`. Det er kun bloom-delen, ikke `baseSpreadDeg`. Klienten slår aldrig selv spread-terningen. Serveren gør det, og den kosmetiske kugle flyver lige mod markøren.
 
 ## Dit eget skud: TickShotCosmetics
 
@@ -99,7 +99,7 @@ Blod kommer fra TCP-eventet `PlayerDamaged` ([Combat](Protocol-Combat)), som bæ
 
 ## Raketten
 
-Din egen raket forudsiges. `SpawnPredictedRocket` bygger rakettens model ved mundingen i samme øjeblik, du klikker. `UpdatePredictedRockets` flyver den med `ResolveRocketSpeed()` i XZ og lader højden stige eller falde, til raketten krydser punktet under sigtekorset. Den stopper ved sigtepunktet eller den første væg (`Raycast.ArenaHitDistance`), hvad der end kommer først. Dér kalder den selv `SpawnRocketExplosion` og skjuler modellen.
+Din egen raket forudsiges. `SpawnPredictedRocket` bygger rakettens model ved mundingen i samme øjeblik, du klikker. `UpdatePredictedRockets` flyver den med `ResolveRocketSpeed()` i XZ og lader højden stige eller falde, til raketten krydser punktet under crosshair'et. Den stopper ved sigtepunktet eller den første væg (`Raycast.ArenaHitDistance`), hvad der end kommer først. Dér kalder den selv `SpawnRocketExplosion` og skjuler modellen.
 
 Når serverens raket-entity dukker op i snapshottet, overtager den den forudsagte model i stedet for at lave en ny. Når `RocketExploded` kommer, spilles serverens eksplosion kun, hvis den lokale ikke allerede blev vist inden for 1,5 m. Det sker fx, hvis en spiller gik ind i banen.
 
@@ -146,7 +146,7 @@ Et nyt `WeaponId` ændrer protokollen. Det virker kun mod jeres egen server ([Ex
 14. `SpawnBlood`: tilføj `WeaponId.Shotgun` til de to tjek på `Glock`/`Ak47`, så blodet venter på kuglen.
 15. `PlayRemoteShot` tegner én kugle pr. `ShotRecord`. Hvor mange hagl andre ser, afhænger af, hvor mange records jeres server sender.
 
-**Tjek:** start jeres server med den nye `weapons.json`, saml våbnet op, skift med 5, og se at sigtekorset, ammo-tallet og andre klienters kugler passer.
+**Tjek:** start jeres server med den nye `weapons.json`, saml våbnet op, skift med 5, og se at crosshair'et, ammo-tallet og andre klienters kugler passer.
 
 ## Se også
 
