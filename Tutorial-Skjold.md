@@ -491,15 +491,13 @@ docker build -t knockknock-arena-hold7 .
 Kør det med jeres servernavn:
 
 ```
-docker run -d --name hold7-arena -e KKARENA_NAME="Hold 7" \
-  -p 36363:36363/tcp -p 36363:36363/udp -p 8080:8080/tcp \
-  -v hold7-data:/data knockknock-arena-hold7
+docker run -d --name hold7-arena -e KKARENA_NAME="Hold 7" -p 36363:36363/tcp -p 36363:36363/udp -p 8080:8080/tcp -v hold7-data:/data knockknock-arena-hold7
 ```
 
 **Tjek:** spørg serveren om dens status:
 
 ```
-curl http://localhost:8080/api/status
+curl.exe http://localhost:8080/api/status
 ```
 
 ```json
