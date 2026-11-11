@@ -353,6 +353,8 @@ Nummeret er skjoldets plads i `pickups`-listen. Feedet i klienten viser `alice t
 
 Protokollen har ændret sig to steder. `PickupType` har en ny værdi, og spiller-entityen har en byte mere. En v6-klient læser 39 bytes pr. spiller. Den ville læse næste entity én byte forkert, og resten af snapshottet ville blive skrald. Derfor skal versionen bumpes.
 
+Versionen skal være 100 + gruppens nummer, så hver gruppe får sit eget tal. Alle grupper starter fra version 6 og ændrer protokollen hver på sin måde. Fik to grupper samme version, kunne en klient joine den anden gruppes server, fordi versionstjekket går igennem. Så ville klienten læse den anden gruppes bytes forkert. Med hver sin version bliver klienten afvist med en tydelig fejl i stedet. Det kan fx ske i klasselokalet, hvor *Find LAN servers* viser alle gruppernes servere i samme liste.
+
 **`KnockKnockClient/Assets/Shared/Protocol/ProtocolConstants.cs`**: gruppe 7 bruger 100 + 7 = 107:
 
 ```csharp
