@@ -180,8 +180,6 @@ Det nye field kommer efter dash-felterne:
                 Effects = reader.ReadByte(),
 ```
 
-Ret også byte-layoutet i kommentaren øverst i filen. Så passer dokumentationen til koden.
-
 ### Byte for byte
 
 Player-typedata bliver 37 bytes, og med entity-headeren 40 bytes. Kun den sidste række er ny:
