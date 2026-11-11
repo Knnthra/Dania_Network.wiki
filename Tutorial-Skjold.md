@@ -86,7 +86,13 @@ Respawn-tiden er 30 sekunder. Den er længere end skjoldets 10 sekunder. Så kan
 
 Husk kommaet efter `Health`-linjen.
 
-**Tjek:** start serveren lokalt. Startloggen viser radius for hver type, og `Shield` står sidst:
+**Tjek:** start serveren lokalt fra repoets rod:
+
+```
+dotnet run --project src/KnockKnockArena.Server
+```
+
+Startloggen viser radius for hver type, og `Shield` står sidst:
 
 ```
 [INFO] Pickup radii: Ak47Weapon 2 m, RocketLauncherWeapon 2 m, GlockAmmo 2 m, Ak47Ammo 2 m, RocketAmmo 2 m, Health 2 m, Shield 2 m
