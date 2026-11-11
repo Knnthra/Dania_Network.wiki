@@ -4,7 +4,7 @@
 
 > **Forudsætninger:** [Extending the server](Extending-the-Server), [Protocol: Snapshot](Protocol-Snapshot), [Protocol: Pickups](Protocol-Pickups), [Gameplay: Pickups](Gameplay-Pickups)
 
-Denne side bygger én ny feature fra data til Docker. Eksemplet er en skjold-pickup. Hvert trin siger, hvilken fil I retter, hvad I skriver, og hvordan I ser, at trinnet virker. Koden er prøvet af i en kopi af projektet. Server, Shared og tests er bygget og kørt med `dotnet build` og `dotnet test`, og klientkoden er kompileret mod Unitys egne assemblies.
+Denne side bygger én ny feature fra data til Docker. Eksemplet er en skjold-pickup. Hvert trin siger, hvilken fil I retter, hvad I skriver, og hvordan I ser, at trinnet virker. Koden er prøvet af i en kopi af projektet. Server og Shared er bygget med `dotnet build`, og klientkoden er kompileret mod Unitys egne assemblies.
 
 ---
 
@@ -32,8 +32,7 @@ Skjoldet ændrer ikke bevægelsen. `MovementSimulation` forbliver uændret. Klie
 | 4 | Serveren | `PlayerState.cs`, `GameWorld.cs` | Loggen siger `took Shield` |
 | 5 | Protokollen | `ProtocolConstants.cs` | En v6-klient afvises |
 | 6 | Klienten | `ShieldVisual.cs` og `Resources/Mat_Shield` (nye), `NetworkBootstrap.cs`, `PickupMarker.cs` | Ringen ses i Unity og i et build |
-| 7 | Tests | `tests/KnockKnockArena.Tests.Shield` (ny) | `dotnet test` er grøn |
-| 8 | Docker | `Dockerfile` (uændret) | Server browseren viser jeres server |
+| 7 | Docker | `Dockerfile` (uændret) | Server browseren viser jeres server |
 
 Shared-filerne ligger i `KnockKnockClient/Assets/Shared`. Serveren og Unity-klienten compiler de samme filer. En rettelse dér gælder altså begge sider på én gang.
 
@@ -166,7 +165,7 @@ Størrelsen vokser fra 39 til 40 bytes:
 | `DashDirectionX`, `DashDirectionZ` | 2 × float | 8 | 39 |
 | `Effects` (ny) | byte | 1 | **40** |
 
-Byten med `EntityType.Player` er ikke et field i klassen, men `WriteTo` skriver den. Tæller I kun fields, får I én byte for lidt. Tilføjer I selv et field senere, lægger I dets størrelse til, fx 2 for en `ushort` og 4 for en `float`. Testene i trin 7 tjekker både tallet og længden af det, `WriteTo` skriver.
+Byten med `EntityType.Player` er ikke et field i klassen, men `WriteTo` skriver den. Tæller I kun fields, får I én byte for lidt. Tilføjer I selv et field senere, lægger I dets størrelse til, fx 2 for en `ushort` og 4 for en `float`.
 
 Det nye field kommer efter dash-felterne:
 
@@ -233,11 +232,11 @@ Eksemplet fra [Protocol: Snapshot](Protocol-Snapshot) med skjold på spiller 1:
   01                  effects = 0b0000_0001 (skjold)   ← ny
 ```
 
-Datagrammet fylder nu 55 bytes. Før var det 54 bytes. Testen i trin 7 tjekker præcis disse bytes.
+Datagrammet fylder nu 55 bytes. Før var det 54 bytes.
 
 På kursets bane med én spiller er der 15 pickups à 5 bytes. Snapshottet fylder så 15 + 40 + 75 = 130 bytes. Før skjoldet var det 119 bytes.
 
-**Tjek:** `dotnet build`. Testen for det nye field kommer i trin 7.
+**Tjek:** `dotnet build`.
 
 ---
 
@@ -479,251 +478,7 @@ Vil I vise en nedtælling i HUD'en, mangler klienten sluttidspunktet. Snapshotte
 
 ---
 
-## Trin 7 – tests
-
-Vi skriver to slags tests. Den ene tjekker bytes i snapshottet. Den anden tjekker serverens regel på den rigtige `GameWorld`, ét tick ad gangen.
-
-Opret projektet **`tests/KnockKnockArena.Tests.Shield/KnockKnockArena.Tests.Shield.csproj`** som en kopi af M09's. Det skal referere både Shared og serveren, fordi `GameWorld` ligger på serveren:
-
-```xml
-<Project Sdk="Microsoft.NET.Sdk">
-
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-    <IsPackable>false</IsPackable>
-  </PropertyGroup>
-
-  <ItemGroup>
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
-    <PackageReference Include="xunit" Version="2.9.3" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Using Include="Xunit" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\..\src\KnockKnockArena.Shared\KnockKnockArena.Shared.csproj" />
-    <ProjectReference Include="..\..\src\KnockKnockArena.Server\KnockKnockArena.Server.csproj" />
-  </ItemGroup>
-
-</Project>
-```
-
-Tilføj det til solution'en, så `dotnet test` i roden også kører det:
-
-```
-dotnet sln KnockKnockArena.slnx add tests/KnockKnockArena.Tests.Shield/KnockKnockArena.Tests.Shield.csproj
-```
-
-### Snapshottet: ShieldSnapshotTests.cs
-
-**`tests/KnockKnockArena.Tests.Shield/ShieldSnapshotTests.cs`** tjekker eksemplet fra trin 3 byte for byte og et round trip begge veje:
-
-```csharp
-using KnockKnockArena.Shared.Protocol;
-using KnockKnockArena.Shared.Protocol.Udp;
-
-namespace KnockKnockArena.Tests.Shield;
-
-public class ShieldSnapshotTests
-{
-    private static string Hex(byte[] bytes) => BitConverter.ToString(bytes);
-
-    private static SnapshotPacket OnePlayer(byte effects)
-    {
-        SnapshotPacket snapshot = new() { Sequence = 142, ServerTick = 142, LastProcessedInputIndex = 38 };
-        snapshot.Players.Add(new PlayerEntityState
-        {
-            EntityId = 1, X = 3.5f, Z = -2.0f, Health = 100, ActiveWeapon = WeaponId.Glock,
-            OwnedWeapons = 3, Ammo = 24, State = PlayerLifeState.Alive, Effects = effects,
-        });
-        return snapshot;
-    }
-
-    [Fact]
-    public void PlayerEntity_Is40Bytes() => Assert.Equal(40, PlayerEntityState.SerializedSize);
-
-    [Fact]
-    public void Version_IsTheGroupsOwn() => Assert.Equal(107, ProtocolConstants.Version);
-
-    [Fact]
-    public void OnePlayerWithShield_IsTheWikiExample()
-    {
-        byte[] datagram = OnePlayer(PlayerEntityState.ShieldBit).ToDatagram();
-
-        Assert.Equal(55, datagram.Length);
-        Assert.Equal(
-            "64-6B-8E-00-00-00-8E-00-00-00-26-00-00-00-01-" +   // header, entityCount 1
-            "01-00-01-" +                                       // entityId 1, Player
-            "00-00-60-40-00-00-00-C0-00-00-00-00-00-00-00-00-" + // x, z, aimX, aimZ
-            "64-01-03-18-00-00-00-00-00-" +                     // health .. deaths
-            "00-00-00-00-00-00-00-00-00-00-00-" +               // state, dash
-            "01",                                               // effects: shield
-            Hex(datagram));
-    }
-
-    [Fact]
-    public void Shield_RoundTrips()
-    {
-        SnapshotPacket back = SnapshotPacket.FromDatagram(OnePlayer(PlayerEntityState.ShieldBit).ToDatagram());
-        Assert.True(back.Players[0].HasShield);
-        Assert.Equal(3.5f, back.Players[0].X);
-    }
-
-    [Fact]
-    public void NoShield_IsEffects00()
-    {
-        byte[] datagram = OnePlayer(0).ToDatagram();
-        Assert.Equal(0, datagram[^1]);
-        Assert.False(SnapshotPacket.FromDatagram(datagram).Players[0].HasShield);
-    }
-}
-```
-
-`Shield_RoundTrips` tjekker også `X` efter `effects`-byten. Læser `ReadData` i en anden rækkefølge end `WriteTo`, går netop den slags tal galt.
-
-### Reglen: ShieldRuleTests.cs
-
-**`tests/KnockKnockArena.Tests.Shield/ShieldRuleTests.cs`** kører den rigtige `GameWorld` uden netværk, ligesom M09's `InputRuleTests`. Anna skyder på bob med Glock'en. Bob spawner oven på et skjold. Våbentabellen har ingen spread, så hvert skud rammer:
-
-```csharp
-using System.Net;
-using KnockKnockArena.Server.Auth;
-using KnockKnockArena.Server.Game;
-using KnockKnockArena.Shared.Protocol.Udp;
-using KnockKnockArena.Shared.Simulation;
-
-namespace KnockKnockArena.Tests.Shield;
-
-public class ShieldRuleTests
-{
-    // 100 x 100 m, no walls. Anna spawns at (10, 50), bob at (20, 50) on the shield.
-    private const string TestMap = """
-        {
-          "name": "test",
-          "bounds": { "minX": 0.0, "maxX": 100.0, "minZ": 0.0, "maxZ": 100.0 },
-          "walls": [],
-          "spawnPoints": [ { "x": 10.0, "z": 50.0 }, { "x": 20.0, "z": 50.0 } ],
-          "pickups": [ { "type": "Shield", "x": 20.0, "z": 50.0 } ]
-        }
-        """;
-
-    private readonly GameWorld _world;
-    private readonly PlayerState _anna;
-    private readonly PlayerState _bob;
-    private uint _inputIndex;
-
-    public ShieldRuleTests()
-    {
-        ArenaMap.Load(ArenaMapData.Parse(TestMap));
-        // Zero spread, so every Glock shot hits. Glock damage = 10.
-        WeaponStats.Load(new[]
-        {
-            new WeaponStats(true, 5, 0.6f, 0, 0f, 0f, 0f, 0f, 1.8f, 90f),
-            new WeaponStats(false, 10, 0.35f, 1, 0f, 0f, 0f, 6f, 0f, 0f),
-            new WeaponStats(false, 12, 0.15f, 2, 0f, 0f, 0f, 8f, 0f, 0f),
-            new WeaponStats(false, 100, 1.2f, 3, 0f, 0f, 0f, 0f, 0f, 0f),
-        });
-        _world = new GameWorld();
-        _world.SpawnOrRebind(new PlayerSession(1, "anna", new byte[16]), new IPEndPoint(IPAddress.Loopback, 50001), out _anna);
-        _world.SpawnOrRebind(new PlayerSession(2, "bob", new byte[16]), new IPEndPoint(IPAddress.Loopback, 50002), out _bob);
-    }
-
-    /// <summary>Runs one tick and returns bob as the snapshot shows him.</summary>
-    private PlayerEntityState Tick()
-    {
-        List<(IPEndPoint EndPoint, byte[] Datagram)> sends = new();
-        _world.Tick(sends, new(), new(), new(), new(), new());
-        byte[] snapshot = sends.First(s => s.Datagram[0] == (byte)UdpPacketType.Snapshot).Datagram;
-        return SnapshotPacket.FromDatagram(snapshot).Players.First(p => p.EntityId == 2);
-    }
-
-    /// <summary>Anna fires the Glock at bob on the next tick.</summary>
-    private void AnnaFires()
-    {
-        Assert.True(_world.TryEnqueueInput(_anna, new InputPacket
-        {
-            PlayerId = 1,
-            InputIndex = ++_inputIndex,
-            Tick = _world.ServerTick,
-            AimX = 20f,
-            AimZ = 50f,
-            Buttons = ButtonBits.Fire,
-        }, out _));
-    }
-
-    [Fact]
-    public void Shield_HalvesTheDamage()
-    {
-        Tick();                       // tick 1: bob takes the shield
-        Assert.True(_bob.HasShield(_world.ServerTick));
-
-        AnnaFires();
-        Tick();                       // tick 2: 10 damage, halved to 5
-
-        Assert.Equal(95, _bob.Health);
-    }
-
-    [Fact]
-    public void Shield_EndsAfterTenSeconds()
-    {
-        Tick();                       // tick 1: shield until tick 1 + 300 = 301
-        PlayerEntityState bob = Tick();
-        while (_world.ServerTick < 300)
-            bob = Tick();
-        Assert.True(bob.HasShield);   // tick 300: the last tick with a shield
-
-        bob = Tick();                 // tick 301: the shield is gone
-        Assert.False(bob.HasShield);
-
-        AnnaFires();
-        Tick();
-        Assert.Equal(90, _bob.Health); // full damage again
-    }
-
-    [Fact]
-    public void Death_RemovesTheShield()
-    {
-        Tick();
-        _bob.Health = 5;
-        AnnaFires();
-        Tick();                       // 10 halved to 5: bob dies with the shield on
-        Assert.Equal(PlayerLifeState.Dead, _bob.LifeState);
-        Assert.False(Tick().HasShield);
-    }
-}
-```
-
-`Tick()` læser bob fra det rigtige snapshot-datagram. Testen tjekker altså hele vejen fra timeren på serveren til bitten i snapshottet. Testen for halv skade fejler, hvis I fjerner `damage /= 2`. Prøv det. En test, der aldrig har fejlet, har I ikke set virke.
-
-```
-dotnet test tests/KnockKnockArena.Tests.Shield
-```
-
-```
-Passed!  - Failed:     0, Passed:     8, Skipped:     0, Total:     8
-```
-
-### De gamle tests skal skrives om
-
-`dotnet test` på hele solution'en giver nu 32 røde tests i M02–M10. Det er forventet. De tjekker protokol v6 byte for byte, og den protokol har I ændret. Fejlene har to årsager:
-
-| Årsag | Tests | Sådan ser fejlen ud | Rettelse |
-|---|---|---|---|
-| Versionsbyten | 26 i M02, M04, M05, M06, M07, M08, M09 og M10 | `Expected: "64-06-…"`, `Actual: "64-6B-…"`, `bad version 6`, `Version_IsSix`, og i M10 er `Compatible` falsk | `06` bliver `6B` i dumpet. `6` bliver `107` i `Version_IsSix` og i M10's JSON-svar (`"protocolVersion":6`) |
-| Spiller-entityen er 40 bytes | 6 i M02 (`SerializationTests`) | `Expected: 39`, `Actual: 40` og `EndOfStreamException` | `39` bliver `40`, og spiller-dumpene får `-00` sidst. Det er `effects = 0` |
-
-Ret testene, så de beskriver jeres protokol. Skriv i jeres README, hvilke tests I har rettet, og hvorfor. Det er versionsreglen fra [Extending the server](Extending-the-Server).
-
-**Tjek:** `dotnet test` i roden er grøn for alle projekter, også `KnockKnockArena.Tests.Shield`.
-
----
-
-## Trin 8 – Docker
+## Trin 7 – Docker
 
 `Dockerfile` i roden kopierer `data/arena.json`, `data/weapons.json` og `data/pickups.json` ind i imaget. De nye skjold kommer derfor med, uden at Dockerfilen rettes. Byg et image med jeres eget navn:
 
@@ -764,7 +519,6 @@ Sæt `localhost:8080` i `ServerBrowserList` på `NetworkBootstrap`, og tryk Brow
 - [ ] `ApplyDamage` halverer skaden, og døden nulstiller `ShieldEndsAtTick`
 - [ ] `ProtocolConstants.Version` er 107, og en v6-klient afvises med `protocol version 6 not supported, server runs 107`
 - [ ] Ringen vises på alle klienter og forsvinder efter 10 sekunder
-- [ ] `dotnet test` er grøn, også de omskrevne M02–M10-tests, og jeres README siger hvorfor
 - [ ] Jeres server kører i Docker som "Hold 7" og findes af server browseren
 - [ ] Protokolændringen står byte for byte i jeres README, som i trin 3
 - [ ] `git status`: ingen `accounts.json`, holdlister eller nøgler
@@ -772,9 +526,9 @@ Sæt `localhost:8080` i `ServerBrowserList` på `NetworkBootstrap`, og tryk Brow
 ## Typiske fejl
 
 - **Glemt versionsbump.** En v6-klient kommer ind og læser 39 bytes pr. spiller. Næste entity starter én byte forkert, så positioner og health bliver skrald. Den kan også få `unknown entity type` midt i et snapshot.
-- **`effects` læst et andet sted end den er skrevet.** `WriteTo` og `ReadData` skal have samme rækkefølge. Står byten forskellige steder, får alle felter efter den forkerte værdier. Round trip-testen fanger det.
+- **`effects` læst et andet sted end den er skrevet.** `WriteTo` og `ReadData` skal have samme rækkefølge. Står byten forskellige steder, får alle felter efter den forkerte værdier.
 - **Skjoldet gemt som bool.** Et `bool HasShield` på `PlayerState` skal slukkes af kode, når tiden er gået. Glemmer I det, har spilleren skjold resten af livet. `ShieldEndsAtTick` slukker sig selv.
-- **Skjoldet overlever døden.** Uden `ShieldEndsAtTick = 0` i `ApplyDamage` respawner spilleren med resten af skjoldet. Testen `Death_RemovesTheShield` fanger det.
+- **Skjoldet overlever døden.** Uden `ShieldEndsAtTick = 0` i `ApplyDamage` respawner spilleren med resten af skjoldet.
 - **Skaden halveret på klienten.** Klienten viser kun health fra snapshottet. Halverer den selv, passer tallene ikke med serverens. En snydeklient kunne også bare lade være at halvere for de andre. Serveren er den eneste, der regner skade.
 - **Halveret kun i `FireHitscan`.** Så virker skjoldet mod Glock og AK47, men ikke mod punch og raketten. Halvér i `ApplyDamage`, som al skade går igennem.
 - **Banefilen rettet i hånden.** Serveren nægter at starte med `map hash mismatch`. Eksportér fra World Painter i stedet, og byg klienten igen.
