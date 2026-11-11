@@ -67,6 +67,8 @@ docker run -d --name vores-arena -e KKARENA_NAME="Hold 7" \
 
 Er effekten noget, prediction skal kende (fart!), rører den også `MovementSimulation` – se "Input og prediction" herunder.
 
+Se hele vejen i [Tutorial: Skjold](Tutorial-Skjold). Den bygger en skjold-pickup fra data til Docker, med et nyt field i snapshottet og tests.
+
 ### Et nyt våben (fx shotgun)
 
 1. `WeaponId.cs` (Shared): en ny værdi efter `RocketLauncher = 3`. `OwnedWeapons` er én byte, så der er plads til 8 våben (Modul 1)

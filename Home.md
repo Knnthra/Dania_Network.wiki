@@ -48,6 +48,7 @@ Wikien har to dele:
 ## Projektperioden
 
 - [Extending the server](Extending-the-Server) – de tre lag (klient, data, kode), versionsreglen og tjeklisten. Opskrifterne linker til begge dele af wikien
+- [Tutorial: Skjold](Tutorial-Skjold) – en ny pickup hele vejen igennem: data, Shared, server, versionsbump, klient, tests og Docker
 
 ## Brugere
 
