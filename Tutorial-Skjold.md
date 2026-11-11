@@ -31,7 +31,7 @@ Skjoldet ændrer ikke bevægelsen. `MovementSimulation` forbliver uændret. Klie
 | 3 | Snapshottet | `PlayerEntityState.cs` | Spiller-entityen er 40 bytes |
 | 4 | Serveren | `PlayerState.cs`, `GameWorld.cs` | Loggen siger `took Shield` |
 | 5 | Protokollen | `ProtocolConstants.cs` | En v6-klient afvises |
-| 6 | Klienten | `ShieldVisual.cs` (ny), `NetworkBootstrap.cs`, `PickupMarker.cs` | Ringen ses i Unity |
+| 6 | Klienten | `ShieldVisual.cs` og `Resources/Mat_Shield` (nye), `NetworkBootstrap.cs`, `PickupMarker.cs` | Ringen ses i Unity og i et build |
 | 7 | Tests | `tests/KnockKnockArena.Tests.Shield` (ny) | `dotnet test` er grøn |
 | 8 | Docker | `Dockerfile` (uændret) | Server browseren viser jeres server |
 
@@ -404,7 +404,14 @@ Gizmoen i Scene view får alle ukendte typer ammo-farven. Vil I kunne skelne skj
 
 Tegningen hører til basisprojektet. Den ved intet om netværket. Netværkskoden kalder bare én metode med flaget fra snapshottet. Det er samme deling som `CharacterVisual.SetWeapon`.
 
-Opret **`KnockKnockClient/Assets/Scripts/Gameplay/ShieldVisual.cs`**:
+Først skal ringen have et materiale. Lav det i Unity:
+
+1. Højreklik på mappen `KnockKnockClient/Assets/Resources`, og vælg *Create > Material*. Kald det `Mat_Shield`.
+2. Sæt *Shader* til *Universal Render Pipeline/Unlit*, og giv det en cyan farve.
+
+Materialet skal ligge i `Resources`, for så kommer dets shader med i et build. Koden henter det med `Resources.Load`. En primitiv uden eget materiale bruger Unitys gamle standard-shader. Den virker i editoren, men i et build af et URP-projekt bliver ringen magenta.
+
+Opret så **`KnockKnockClient/Assets/Scripts/Gameplay/ShieldVisual.cs`**:
 
 ```csharp
 using UnityEngine;
@@ -418,7 +425,6 @@ namespace KnockKnockArena.Gameplay
     /// </summary>
     public sealed class ShieldVisual : MonoBehaviour
     {
-        [SerializeField] private Color _color = new Color(0.2f, 0.9f, 1f);
         [SerializeField] private float _diameter = 3f;
 
         private GameObject _ring;
@@ -441,7 +447,7 @@ namespace KnockKnockArena.Gameplay
             ring.transform.SetParent(transform, false);
             ring.transform.localPosition = new Vector3(0f, 0.05f, 0f);
             ring.transform.localScale = new Vector3(_diameter, 0.02f, _diameter);
-            ring.GetComponent<Renderer>().material.color = _color;
+            ring.GetComponent<Renderer>().sharedMaterial = Resources.Load<Material>("Mat_Shield");
             return ring;
         }
     }
