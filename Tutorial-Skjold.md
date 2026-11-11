@@ -113,7 +113,7 @@ Brug i stedet World Painter, som beskrevet på [Gameplay: Your own map](Gameplay
 1. Åbn Unity. Unity compiler `PickupType.cs` igen og kender nu `Shield`.
 2. Kør *KnockKnock > Create Marker Prefabs (Pickups + Spawn)*. Den laver kun det nye `Assets/Prefabs/Markers/Pickup_Shield.prefab`. Prefabet har en `PickupMarker` med `Type = Shield` og en terning som pladsholder.
 3. Udskift terningen med jeres model, og tilføj `HoverAndRotate`, hvis skjoldet skal svæve.
-4. Læg prefabet i World Painterens prop-palette, og mal to skjold på banen i scenen `Main`.
+4. Læg prefabet i World Painterens prop-palette, og mal to skjold på banen i scenen `Main`. Pickups som skjoldet ligger på layer 7.
 5. Kør *KnockKnock > Export Arena from World Painter*. Eksporten skriver `data/arena.json`, `Assets/Arena/arena.json` og `StreamingAssets/arena.json` og stempler det nye hash.
 
 Vælg pladser, hvor der ikke står en væg. I vores prøve lå skjoldene på (160, 236) og (236, 160). Det er to modsatte hjørner af kursets bane.
