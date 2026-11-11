@@ -153,6 +153,21 @@ Størrelsen vokser fra 39 til 40 bytes:
         public const int SerializedSize = 40;
 ```
 
+`SerializedSize` er det antal bytes, `WriteTo` skriver. I finder tallet ved at lægge størrelsen af hver `writer.Write(...)` sammen. En `byte` og en enum med `: byte` fylder 1 byte, en `ushort` 2 bytes og en `float` 4 bytes.
+
+| Det, `WriteTo` skriver | Type | Bytes | I alt |
+|---|---|---|---|
+| `EntityId` | ushort | 2 | 2 |
+| `(byte)EntityType.Player` | byte | 1 | 3 |
+| `X`, `Z`, `AimX`, `AimZ` | 4 × float | 16 | 19 |
+| `Health`, `(byte)ActiveWeapon`, `OwnedWeapons` | 3 × byte | 3 | 22 |
+| `Ammo`, `Frags`, `Deaths` | 3 × ushort | 6 | 28 |
+| `(byte)State`, `DashTicksLeft`, `DashCooldownTicks` | 3 × byte | 3 | 31 |
+| `DashDirectionX`, `DashDirectionZ` | 2 × float | 8 | 39 |
+| `Effects` (ny) | byte | 1 | **40** |
+
+Byten med `EntityType.Player` er ikke et field i klassen, men `WriteTo` skriver den. Tæller I kun fields, får I én byte for lidt. Tilføjer I selv et field senere, lægger I dets størrelse til, fx 2 for en `ushort` og 4 for en `float`. Testene i trin 7 tjekker både tallet og længden af det, `WriteTo` skriver.
+
 Det nye field kommer efter dash-felterne:
 
 ```csharp
