@@ -364,6 +364,8 @@ Versionen skal være 100 + gruppens nummer, så hver gruppe får sit eget tal. A
 
 107 er `6B` i hex. Den byte står nu som nummer to i hvert snapshot og først i hver TCP-payload.
 
+Kører I `dotnet test` efter bumpet, bliver nogle af kursets tests fra modulerne røde. De tjekker protokol v6 byte for byte, og den protokol har I ændret. Det er forventet, og testene er ikke et krav i projektet.
+
 ### Sådan bliver en gammel klient afvist
 
 En v6-klient bliver stoppet tre steder, før den når at læse et snapshot.
