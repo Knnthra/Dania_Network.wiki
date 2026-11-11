@@ -27,7 +27,7 @@ Skjoldet ændrer ikke bevægelsen. `MovementSimulation` forbliver uændret. Klie
 | Trin | Lag | Filer | Tjek |
 |---|---|---|---|
 | 1 | Data og typen | `PickupType.cs`, `ArenaMapData.cs`, `GameConstants.cs`, `data/pickups.json` | Serveren starter og logger `Shield 2 m` |
-| 2 | Banen | `data/arena.json` via World Painter | Serveren logger `15 pickups` |
+| 2 | Banen | `data/arena.json` via World Painter | Hashet er nyt, og `/api/config/arena` har to `Shield` |
 | 3 | Snapshottet | `PlayerEntityState.cs` | Spiller-entityen er 40 bytes |
 | 4 | Serveren | `PlayerState.cs`, `GameWorld.cs` | Loggen siger `took Shield` |
 | 5 | Protokollen | `ProtocolConstants.cs` | En v6-klient afvises |
@@ -116,17 +116,26 @@ Brug i stedet World Painter, som beskrevet på [Gameplay: Your own map](Gameplay
 4. Vælg jeres World Painter i scenen `Main`, og klik *Open World Painter Window*.
 5. Vælg layer 7. Pickups som skjoldet ligger på det layer.
 6. Læg prefabet i prop-paletten, og placer to skjold på banen.
-7. Kør *KnockKnock > Export Arena from World Painter*. Eksporten skriver `data/arena.json`, `Assets/Arena/arena.json` og `StreamingAssets/arena.json` og stempler det nye hash.
+7. Tryk *Create & Bake* i World Painter-vinduet. Skjoldene bliver stillet på banen i scenen, og eksporten skriver `data/arena.json`, `Assets/Arena/arena.json` og `StreamingAssets/arena.json` med det nye hash.
+8. Gem scenen med Ctrl+S.
 
 Vælg pladser, hvor der ikke står en væg. I vores prøve lå skjoldene på (160, 236) og (236, 160). Det er to modsatte hjørner af kursets bane.
 
-**Tjek:** start serveren igen. Kursets bane havde 13 pickups, og nu er der 15:
+**Tjek:** start serveren igen med `dotnet run --project src/KnockKnockArena.Server`. Hashet i linjen `Arena "Main" loaded from …` er nu et andet end før, og serveren starter uden `map hash mismatch`. Det viser, at serveren læser den nye bane.
+
+Spørg så serveren om banen:
 
 ```
-[INFO] Arena "Main" loaded from ...arena.json: 128 walls, 12 spawn points, 15 pickups, hash 0x23B8AB20
+curl.exe http://localhost:8080/api/config/arena
 ```
 
-Jeres hash bliver et andet, hvis jeres skjold ligger andre steder.
+Svaret er banefilen. Søg efter `"Shield"`, og den skal stå to gange, én gang for hvert skjold:
+
+```
+{ "type": "Shield", "x": 160.0, "z": 236.0 },
+```
+
+Jeres hash og koordinater bliver nogle andre, hvis jeres skjold ligger andre steder.
 
 ---
 
@@ -719,7 +728,7 @@ curl http://localhost:8080/api/status
 {"serverName":"Hold 7","version":"0.6.0","protocolVersion":107,"uptimeSeconds":6,"playersOnline":0,"playersInGame":0,"maxPlayers":12,"gamePort":36363,"httpPort":8080,"tickRate":30,"mapName":"Main","mapHash":"0x23B8AB20"}
 ```
 
-`docker logs hold7-arena` skal vise `protocol v107`, `15 pickups` og `Shield 2 m`.
+`docker logs hold7-arena` skal vise `protocol v107` og `Shield 2 m`.
 
 Sæt `localhost:8080` i `ServerBrowserList` på `NetworkBootstrap`, og tryk Browse i jeres klient. "Hold 7" står i listen med Join slået til. En v6-klient ser den samme server som `(incompatible)`. Andre hold finder jeres server på samme måde, når I giver dem `host:8080`.
 
